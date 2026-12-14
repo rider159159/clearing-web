@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 這裡寫的中文只是 JS 還沒跑起來前的底稿；實際顯示的文字由 src/i18n 照語言填進標了 data-i18n 的地方 -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a120d" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。" />
+  <title>林隙 — 網頁試作：種一棵樹，看它長大</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='10' fill='%233f7a3a'/%3E%3Crect x='14' y='20' width='4' height='10' rx='1.5' fill='%236b4a33'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="stage" aria-label="一片林間空地，中間是你種的樹" data-i18n-attr="aria-label:stage.aria"></canvas>
+
+  <div id="ui">
+    <header class="top">
+      <div class="brand"><b data-i18n="brand.name">林隙</b><span data-i18n="brand.sub">網頁試作</span></div>
+      <div class="top-right">
+        <div class="seg" id="speed" role="group" aria-label="時間快轉" data-i18n-attr="aria-label:speed.aria">
+          <span class="seg-label" data-i18n="speed.label">時間</span>
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="10" aria-pressed="false">10×</button>
+          <button type="button" data-speed="60" aria-pressed="false">60×</button>
+          <button type="button" data-speed="300" aria-pressed="false">300×</button>
+        </div>
+        <div class="menu-wrap">
+          <button id="btn-menu" class="chip ghost icon" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="選單" title="選單" data-i18n-attr="aria-label:menu.open;title:menu.open">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg>
+          </button>
+          <div id="menu" class="menu" hidden>
+            <div class="menu-label">
+              <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.6"/><path d="M2.4 10h15.2M10 2.4c2.6 2.4 2.6 12.8 0 15.2M10 2.4c-2.6 2.4-2.6 12.8 0 15.2"/></svg>
+              <span data-i18n="menu.language">語言</span>
+            </div>
+            <div id="langs" class="menu-langs" role="group" aria-label="語言" data-i18n-attr="aria-label:menu.language"></div>
+            <hr />
+            <button id="btn-guide" class="menu-item" type="button" data-i18n="menu.replay">再看一次提示</button>
+            <button id="btn-reset" class="menu-item" type="button" title="清掉這片空地，從一顆種子重新開始" data-i18n="menu.reset" data-i18n-attr="title:menu.resetTitle">重來</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="info" class="card" aria-live="polite">
+      <div class="info-head"><b id="info-name"></b><span id="info-stage"></span></div>
+      <div class="bar"><i id="info-bar"></i></div>
+      <small id="info-detail"></small>
+    </section>
+
+    <p id="hint" role="status"></p>
+
+    <footer class="dock">
+      <span class="dock-label" data-i18n="dock.label">種樹</span>
+      <div id="species" class="chips"></div>
+      <button id="btn-view" class="chip ghost" type="button" title="退後看整片空地" data-i18n="dock.overview" data-i18n-attr="title:dock.overviewTitle">全景</button>
+    </footer>
+  </div>
+
+  <div id="fail" hidden data-i18n="fail.webgl">這個瀏覽器開不了 WebGL2，畫面出不來。換用新版的 Chrome、Safari 或 Edge 試試。</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

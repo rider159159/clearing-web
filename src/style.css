@@ -1,0 +1,169 @@
+:root {
+  --ink: #eef3ea;
+  --ink-dim: rgba(238, 243, 234, 0.66);
+  --glass: rgba(14, 22, 16, 0.46);
+  --glass-line: rgba(238, 243, 234, 0.14);
+  --leaf: #9fd67a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a120d; }
+body {
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+:root:lang(en) body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root:lang(ja) body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#stage.dragging { cursor: grabbing; }
+#stage.planting { cursor: crosshair; }
+
+#ui { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#ui > * { pointer-events: auto; }
+#ui { opacity: 0; transition: opacity 0.5s; }
+body.i18n-ready #ui { opacity: 1; }
+body.no-ui #ui { display: none; }
+
+.top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-size: 19px; letter-spacing: 0.18em; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); white-space: nowrap; }
+.brand b { font-weight: 600; }
+.brand span { margin-left: 10px; font-size: 11px; font-weight: 400; letter-spacing: 0.08em; color: var(--ink-dim); }
+/* 「林隙」兩個字拉開好看，拉丁字母拉那麼開會散掉 */
+:root:not(:lang(zh)) .brand { letter-spacing: 0.04em; }
+:root:not(:lang(zh)) .brand span { letter-spacing: 0.02em; }
+.top-right { display: flex; align-items: center; gap: 8px; }
+
+.chip, .seg {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: 999px;
+}
+.chip {
+  color: var(--ink); font: inherit; font-size: 14px; line-height: 1;
+  padding: 10px 15px; min-height: 38px; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+.chip:hover { background: rgba(30, 44, 32, 0.62); border-color: rgba(238, 243, 234, 0.3); }
+.chip:active { transform: scale(0.97); }
+.chip.ghost { color: var(--ink-dim); }
+.chip[aria-pressed="true"] { background: rgba(159, 214, 122, 0.24); border-color: rgba(159, 214, 122, 0.7); color: #f4ffe9; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.chip:focus-visible, .seg button:focus-visible, .menu button:focus-visible, .tip-x:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.chip.icon { padding: 0; width: 38px; display: grid; place-items: center; }
+.chip.icon svg { fill: currentColor; }
+.chip.icon[aria-expanded="true"] { background: rgba(30, 44, 32, 0.72); border-color: rgba(238, 243, 234, 0.3); color: var(--ink); }
+
+/* 右上的選單：語言、再看一次提示、重來 */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; min-width: 184px; padding: 6px;
+  background: rgba(14, 22, 16, 0.78); border: 1px solid var(--glass-line); border-radius: 14px;
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+.menu[hidden] { display: none; }
+.menu-label { display: flex; align-items: center; gap: 6px; padding: 6px 10px 4px; font-size: 12px; color: var(--ink-dim); }
+.menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; min-height: 36px;
+  color: var(--ink); font: inherit; font-size: 14px; text-align: start; white-space: nowrap;
+  background: none; border: 0; border-radius: 9px; cursor: pointer;
+}
+.menu button:hover { background: rgba(238, 243, 234, 0.1); }
+.menu-langs button::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.menu-langs button[aria-checked="true"] { color: #f4ffe9; }
+.menu-langs button[aria-checked="true"]::before { background: var(--leaf); }
+.menu hr { border: 0; border-top: 1px solid var(--glass-line); margin: 6px 4px; }
+
+.seg { display: flex; align-items: center; padding: 3px; gap: 1px; }
+.seg-label { font-size: 12px; color: var(--ink-dim); padding: 0 8px 0 10px; }
+.seg button {
+  color: var(--ink-dim); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
+  background: none; border: 0; border-radius: 999px; padding: 7px 10px; min-height: 30px; cursor: pointer;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: rgba(238, 243, 234, 0.16); color: var(--ink); }
+
+.card {
+  align-self: flex-start; margin-top: 12px; padding: 12px 14px 11px; min-width: 176px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 14px;
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.info-head { display: flex; align-items: baseline; gap: 8px; }
+.info-head b { font-size: 16px; font-weight: 600; }
+.info-head span { font-size: 12px; color: var(--leaf); letter-spacing: 0.06em; }
+.bar { height: 3px; margin: 9px 0 7px; border-radius: 2px; background: rgba(238, 243, 234, 0.14); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--leaf); border-radius: 2px; }
+.card small { font-size: 12px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+
+#hint {
+  margin: auto auto 10px; padding: 9px 16px; max-width: min(92vw, 520px); text-align: center;
+  font-size: 14px; line-height: 1.5; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 22px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; transform: translateY(6px); transition: opacity 0.4s, transform 0.4s; pointer-events: none;
+  text-wrap: pretty;
+}
+/* 中日文照標點切好的一段：整段一起換行，不從詞的中間斷開（見 src/ui/phrase.js） */
+.phrase { display: inline-block; max-width: 100%; }
+#ui > #hint { pointer-events: none; }
+#hint.on { opacity: 1; transform: none; }
+
+/* 第一次進來的提示：貼在按鈕或樹旁邊的小泡泡，箭頭指過去 */
+.tip {
+  position: fixed; top: 0; left: 0; z-index: 4; width: max-content; max-width: min(340px, calc(100vw - 20px));
+  display: flex; align-items: flex-start; gap: 4px; padding: 10px 6px 10px 14px;
+  font-size: 14px; line-height: 1.55; color: #f6fbef;
+  background: rgba(22, 36, 24, 0.86); border: 1px solid rgba(159, 214, 122, 0.5); border-radius: 14px;
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0; transition: opacity 0.35s;
+}
+.tip[hidden] { display: none; }
+.tip.on { opacity: 1; }
+.tip.on.held { opacity: 0; }
+/* 看不見的時候不能擋滑鼠（#ui > * 預設會接滑鼠，所以這裡要寫得比它具體） */
+#ui > .tip { pointer-events: none; }
+#ui > .tip.on:not(.held) { pointer-events: auto; }
+.tip p { margin: 0; flex: 1; min-width: 0; text-wrap: pretty; }
+.tip-x {
+  flex: none; width: 28px; height: 28px; margin: -3px 0 -3px 0; display: grid; place-items: center;
+  color: var(--ink-dim); font: inherit; font-size: 18px; line-height: 1;
+  background: none; border: 0; border-radius: 50%; cursor: pointer;
+}
+.tip-x:hover { color: var(--ink); background: rgba(238, 243, 234, 0.12); }
+.tip-arrow {
+  position: absolute; left: var(--ax, 50%); width: 12px; height: 12px; margin-left: -6px;
+  background: rgb(27, 43, 29); border: 1px solid rgba(159, 214, 122, 0.5); border-top: 0; border-left: 0;
+}
+.tip[data-side="top"] .tip-arrow { bottom: -7px; transform: rotate(45deg); }
+.tip[data-side="bottom"] .tip-arrow { top: -7px; transform: rotate(-135deg); }
+/* 被提示指著的按鈕：一圈慢慢呼吸的柔光 */
+.guide-target { animation: guide-pulse 1.8s ease-in-out infinite; border-radius: 999px; }
+.chips.guide-target { border-radius: 22px; }      /* 手機上樹種鈕會排成兩三排，圓角太大會變成一顆橢圓 */
+@keyframes guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(159, 214, 122, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(159, 214, 122, 0.3); }
+}
+
+.dock { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.dock-label { font-size: 12px; letter-spacing: 0.12em; color: var(--ink-dim); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #0a120d; }
+#fail[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .brand span, .seg-label { display: none; }
+  .chip { padding: 9px 12px; font-size: 13px; }
+  .seg button { padding: 7px 8px; }
+  .dock-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint, .chip, .tip, #ui { transition: none; }
+  .guide-target { animation: none; box-shadow: 0 0 0 3px rgba(159, 214, 122, 0.3); }
+}
