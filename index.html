@@ -1,21 +1,45 @@
 <!doctype html>
-<!-- 這裡寫的中文只是 JS 還沒跑起來前的底稿；實際顯示的文字由 src/i18n 照語言填進標了 data-i18n 的地方 -->
+<!-- 這裡寫的中文只是底稿：建置時 tools/build-i18n.mjs 會替每個語言各做一頁（/zh-hant/、/en/、/ja/），
+     把標了 data-i18n 的文字與 seo:start～seo:end 那段換成那個語言的；網頁跑起來之後由 src/i18n 接手。 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
+  <script>
+    // 網址根目錄（/）只負責挑語言，轉到 /zh-hant/、/en/ 或 /ja/：照網址的 ?lang=、上次選的、瀏覽器的語言，都對不到給英文。
+    // 每個語言有自己固定的網址，搜尋引擎才不會在同一個網址看到不同語言。
+    // 要跟 src/i18n/meta.js 的 LOCALES 一致（tests/seo.test.mjs 會對）；建置出來的各語言頁面會拿掉這段。
+    // root-redirect:start
+    (function () {
+      var p = location.pathname;
+      if (p !== '/' && p !== '/index.html') return;
+      var want = [], paths = { zh: '/zh-hant/', en: '/en/', ja: '/ja/' }, to = '/en/';
+      try { want.push(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+      try { want.push(localStorage.getItem('clearing-web.lang')); } catch (e) {}
+      want = want.concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]);
+      for (var i = 0; i < want.length; i++) {
+        var lang = String(want[i] || '').toLowerCase().replace(/_/g, '-').split('-')[0];
+        if (paths[lang]) { to = paths[lang]; break; }
+      }
+      location.replace(to + location.search + location.hash);
+    })();
+    // root-redirect:end
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0a120d" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <!-- seo:start（建置時換成各語言的標題、描述、canonical、hreflang、分享卡片與結構化資料）-->
   <title>林隙 — 網頁試作：種一棵樹，看它長大</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='10' fill='%233f7a3a'/%3E%3Crect x='14' y='20' width='4' height='10' rx='1.5' fill='%236b4a33'/%3E%3C/svg%3E" />
+  <meta name="description" content="在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。" />
+  <!-- seo:end -->
 </head>
 <body>
   <canvas id="stage" aria-label="一片林間空地，中間是你種的樹" data-i18n-attr="aria-label:stage.aria"></canvas>
 
   <div id="ui">
     <header class="top">
-      <div class="brand"><b data-i18n="brand.name">林隙</b><span data-i18n="brand.sub">網頁試作</span></div>
+      <h1 class="brand"><b data-i18n="brand.name">林隙</b> <span data-i18n="brand.sub">網頁試作</span></h1>
       <div class="top-right">
         <div class="seg" id="speed" role="group" aria-label="時間快轉" data-i18n-attr="aria-label:speed.aria">
           <span class="seg-label" data-i18n="speed.label">時間</span>
@@ -41,6 +65,8 @@
         </div>
       </div>
     </header>
+    <!-- 畫面全是 3D，這一句給讀螢幕的軟體與搜尋引擎知道這頁在做什麼（看得到的人不顯示） -->
+    <p class="sr-only" data-i18n="meta.description">在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。</p>
 
     <section id="info" class="card" aria-live="polite">
       <div class="info-head"><b id="info-name"></b><span id="info-stage"></span></div>
@@ -57,7 +83,18 @@
     </footer>
   </div>
 
-  <div id="fail" hidden data-i18n="fail.webgl">這個瀏覽器開不了 WebGL2，畫面出不來。換用新版的 Chrome、Safari 或 Edge 試試。</div>
+  <div id="fail" hidden>
+    <div>
+      <p class="fail-lead" data-i18n="meta.description">在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。</p>
+      <p data-i18n="fail.webgl">這個瀏覽器開不了 WebGL2，畫面出不來。換用新版的 Chrome、Safari 或 Edge 試試。</p>
+    </div>
+  </div>
+  <noscript>
+    <div class="noscript">
+      <p class="fail-lead" data-i18n="meta.description">在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。</p>
+      <p data-i18n="noscript.js">這個頁面要開啟 JavaScript 才能玩。</p>
+    </div>
+  </noscript>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

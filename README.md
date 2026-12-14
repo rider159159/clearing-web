@@ -2,13 +2,13 @@
 
 把 Clearing（林隙）搬到網頁的第一步：**種一棵樹、看它長大、再種幾棵**。畫面用「凝」那一套做法（WebGL2 + three.js + 自己寫的著色器），樹的長法從 Godot 版的 3D 長大模型搬過來。
 
-範圍是 Ryder 2026-12-12 定的：「不用整套抄過去，先做樹長大跟種樹功能即可」。種子、大樹等級、商店、動物、天氣都還沒搬。2026-12-14 加了多語言（繁中、英文、日文）與第一次進來的提示。
+範圍是 Ryder 2026-12-12 定的：「不用整套抄過去，先做樹長大跟種樹功能即可」。種子、大樹等級、商店、動物、天氣都還沒搬。2026-12-14 加了多語言（繁中、英文、日文）、第一次進來的提示與 SEO。
 
 ## 跑起來
 
 ```bash
 npm install
-npm run dev        # http://127.0.0.1:5330
+npm run dev        # http://127.0.0.1:5330（會轉到 /zh-hant/、/en/ 或 /ja/）
 ```
 
 - 一打開，空地中間有一顆樟樹種子，約 23 秒發芽、30 分鐘到小樹、1 小時到成樹、2 小時長成母樹。
@@ -22,19 +22,23 @@ npm run dev        # http://127.0.0.1:5330
 ```bash
 npm test                                    # 骨架的鐵則、空地的規則、每個語言有沒有翻齊、提示的順序（不開瀏覽器）
 tools/with-dev.sh 'node tools/flow-test.mjs'   # 用本機 Chrome 真的點一輪：長大、種樹、存檔、重來、換語言、五則提示（約三分鐘）
+SITE_URL=http://127.0.0.1:5331 npm run build && npm run preview &   # 用本機網址假裝已經有網域，打包並架起來
+node tools/seo-check.mjs                    # 對架起來的網站檢查 SEO（標題、描述、canonical、hreflang、sitemap、分享圖…）
 tools/with-dev.sh 'node tools/shot.mjs 檔名 "demo=1&fresh=1&ui=0" 1440 900 2500'   # 截圖到 shots/
 ```
 
 調畫面用的網址參數：`?demo=0.6`（擺一片現成的林子，數字是年齡 0..1）、`&focus=0`（靠近看第幾棵）、`?fresh=1&t=600`（一棵樹開著 600 秒的樣子）、`&ui=0`、`&sunAz=`、`&sunEl=`、`&exposure=`、`&fog=`、`&wind=`、`&grass=`（草的叢數）。帶 `demo` 或 `t` 的網址不動存檔。
 
 - `?guide=1`：**看第一次進來的人會看到什麼**。從一顆種子開始、提示從頭來，不讀也不寫存檔與「看過哪幾則」的紀錄，所以不會動到自己的樹。`?guide=0` 關掉提示。
-- `?lang=en`（或 `ja`、`zh-Hant`）：這一次用指定的語言，不會蓋掉自己在選單選的。
+- `?lang=en`（或 `ja`、`zh-Hant`）：這一次用指定的語言，不會蓋掉自己在選單選的。平常直接開 `/en/`、`/ja/`、`/zh-hant/` 就好。
 
 ## 多語言
 
 畫面上的字都不寫在程式裡，放在 `src/i18n/locales/`，一個語言一個檔，裡面是「鍵 → 句子」。原文是 `zh-Hant.js`，其他語言照它的鍵翻。
 
-- **開場用哪個語言**：網址的 `?lang=` > 使用者在選單選過的（記在 localStorage 的 `clearing-web.lang`）> 瀏覽器的語言順序 > 英文。中文目前只有繁體，簡體的瀏覽器也先給繁體。
+- **每個語言有自己的網址**：`/zh-hant/`、`/en/`、`/ja/`。網址是哪個語言就顯示哪個語言，搜尋引擎跟從搜尋結果點進來的人看到的才會一樣。
+- **根目錄 `/` 只負責挑語言、轉過去**（`index.html` 最上面那段）：網址的 `?lang=` > 使用者在選單選過的（記在 localStorage 的 `clearing-web.lang`）> 瀏覽器的語言順序 > 英文。中文目前只有繁體，簡體的瀏覽器也先給繁體。
+- 在選單換語言：當場換、不用重新整理，網址也跟著換成那個語言的，重新整理或把網址傳給別人都是同一個語言。
 - **句子裡要填的字**寫成 `{名字}`，例如 `'再 {n} 秒發芽'`；數字會照那個語言的習慣寫。
 - **單複數**寫成物件，用 `count` 挑：`{ one: '{count} tree', other: '{count} trees' }`。
 - **觸控裝置上要換講法的**（「滾輪」→「兩指」、click → tap），在鍵後面加 `.touch` 再寫一句；沒寫就用原本那句。
@@ -42,9 +46,20 @@ tools/with-dev.sh 'node tools/shot.mjs 檔名 "demo=1&fresh=1&ui=0" 1440 900 250
 - HTML 上的字標 `data-i18n="鍵"`，屬性標 `data-i18n-attr="aria-label:鍵;title:鍵"`；程式裡用 `t('鍵', { 參數 })`。換語言不用重新整理。
 - 中文、日文的提示照標點斷行（`src/ui/phrase.js`），不會把一個詞從中間斷開。
 
-**加一個語言**：複製 `zh-Hant.js` 翻一份，到 `src/i18n/index.js` 的 `LOCALES` 加一行、`MESSAGES` 加進去，跑 `npm test`。測試會擋：漏翻的句子、多出來的鍵、`{名字}` 跟原文對不上、程式用到但原文沒有的鍵、原文有但沒人用的鍵。流程測試另外檢查英文介面裡沒有殘留的中文、手機寬度下三個語言都不會把畫面擠爆。
+**加一個語言**：複製 `zh-Hant.js` 翻一份，到 `src/i18n/meta.js` 的 `LOCALES` 加一行（網址、hreflang、分享卡片用的地區碼）、`src/i18n/messages.js` 加進去、`index.html` 最上面轉址那段的 `paths` 加一個，跑 `npm test`。測試會擋：漏翻的句子、多出來的鍵、`{名字}` 跟原文對不上、程式用到但原文沒有的鍵、原文有但沒人用的鍵。流程測試另外檢查英文介面裡沒有殘留的中文、手機寬度下三個語言都不會把畫面擠爆。
 
 日文是 Claude 翻的，沒有給母語的人看過。
+
+## SEO
+
+寫法照「凝」：`npm run build` 的最後一步（`tools/build-i18n.mjs`）把每個語言各做一頁，標題、描述、網頁上的字、canonical、hreflang、分享卡片（Open Graph／X）、結構化資料（schema.org 的 `WebApplication`）都直接寫進 HTML，搜尋引擎與 LINE／Facebook 的分享預覽不用跑 JS 就讀得到；另外產生 `sitemap.xml` 與 `robots.txt`。
+
+- **正式網址填在 `site.config.json` 的 `url`**（或環境變數 `SITE_URL`）。**現在還沒填**：打包出來的整站是 `noindex`、`robots.txt` 全擋，也不寫 canonical／hreflang／sitemap，免得用測試機的臨時網址被收進去。決定網域、填好之後重新打包，就全部打開。
+- `npm run build:test`：不管 `site.config.json`，一律打包成不給收錄的版本，給測試機用。
+- 畫面全是 3D，所以另外放了一個 `<h1>`（標題列的「林隙」）、一句給讀螢幕軟體與搜尋引擎的描述、`<noscript>` 的說明；開不了 WebGL 的瀏覽器（有些爬蟲就是）看到的是描述＋「這個瀏覽器開不了 WebGL2」，不是一片黑。
+- 分享卡片圖 `public/og.jpg`（1200×630，裡面沒有字，三個語言共用）與圖示：`tools/with-dev.sh 'node tools/make-seo-assets.mjs'` 重新產生。
+- `public/_headers`：放上 Cloudflare 時，`/assets/` 底下帶雜湊的檔案快取一年。
+- 檢查：`tests/seo.test.mjs`（每一頁的 head、沒網域時不收錄、根目錄轉址跟網頁裡挑的語言一致）；`tools/seo-check.mjs` 對真的架起來的網站，項目大致對照 Lighthouse 的 SEO 分類。
 
 ## 第一次進來的提示
 
@@ -78,7 +93,11 @@ tools/with-dev.sh 'node tools/shot.mjs 檔名 "demo=1&fresh=1&ui=0" 1440 900 250
 | `src/game/grove.js` | 規則：樹齡怎麼走、哪裡能種、存檔 |
 | `src/game/guide.js` | 第一次進來的提示：哪一則什麼時候出現、怎麼算學會了 |
 | `src/i18n/core.js`、`index.js` | 多語言：挑語言、填空、單複數；把字填進網頁 |
+| `src/i18n/meta.js`、`messages.js` | 有哪些語言、各自的網址與 hreflang；各語言的句子集合（建置腳本也用） |
 | `src/i18n/locales/` | 各語言的句子（`zh-Hant.js` 是原文） |
+| `tools/build-i18n.mjs` | 打包的最後一步：每個語言一頁、SEO 的 head、sitemap、robots.txt |
+| `tools/make-seo-assets.mjs`、`seo-check.mjs` | 產生分享圖與圖示；對架起來的網站檢查 SEO |
+| `site.config.json` | 正式網址（還沒填） |
 | `src/ui/tip.js`、`phrase.js` | 提示的泡泡（貼著按鈕或樹）；中日文照標點斷行 |
 | `src/main.js` | 鏡頭、操作、介面、主迴圈 |
 

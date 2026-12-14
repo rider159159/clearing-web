@@ -1,6 +1,6 @@
 // 流程測試：用本機的 Chrome 真的開網頁、真的用滑鼠點，檢查
 //   一、「樹會長」「種得下去」「存檔讀得回來」
-//   二、多語言：照瀏覽器的語言開、切換、記住、手機寬度不擠爆
+//   二、多語言：照瀏覽器的語言開、每個語言有自己的網址、切換、記住、手機寬度不擠爆
 //   三、第一次進來的提示：五則照順序出現、做了就收、只出現一次、可以再看一次
 // 用法：tools/with-dev.sh 'node tools/flow-test.mjs'
 import puppeteer from 'puppeteer-core';
@@ -157,6 +157,7 @@ const uiText = () => page.evaluate(() => {
 await freshVisitor(['en-US', 'en']);
 await open();
 ok(await page.$eval('html', (e) => e.lang) === 'en', '瀏覽器是英文 → 開場就是英文');
+ok(await page.evaluate(() => location.pathname) === '/en/', '根目錄轉到 /en/', `(${await page.evaluate(() => location.href)})`);
 ok((await page.title()).startsWith('Clearing'), '分頁標題是英文', `(${await page.title()})`);
 ok(await text('#species button[data-sp="camphor"]') === 'Camphor', '樹種鈕是英文');
 await sleep(3200);
@@ -180,6 +181,8 @@ ok((await page.$$eval('#langs button', (bs) => bs.map((b) => b.textContent))).jo
 await page.screenshot({ path: 'shots/flow-menu.png' });
 await page.click('#langs [data-lang="ja"]');
 ok(await page.$eval('html', (e) => e.lang) === 'ja', '選日文 → 換成日文');
+ok(await page.evaluate(() => location.pathname) === '/ja/', '網址跟著換成 /ja/', `(${await page.evaluate(() => location.href)})`);
+ok(await page.title() === 'Clearing — ウェブ試作：木を一本植えて、育つのを眺める', '分頁標題跟著換');
 ok(await text('#species button[data-sp="camphor"]') === 'クスノキ', '樹種鈕當場換成日文');
 ok(await text('#info-stage') === '木 2 本', '資訊卡當場換成日文', `(${await text('#info-stage')})`);
 ok(await page.$eval('#menu', (e) => e.hidden), '選完語言選單收起來');
@@ -193,6 +196,10 @@ await page.screenshot({ path: 'shots/flow-ja.png' });
 await open('?lang=zh-Hant');
 ok(await page.$eval('html', (e) => e.lang) === 'zh-Hant' && await text('#btn-view') === '全景', '網址帶 ?lang=zh-Hant → 這一次用繁中');
 ok(await page.evaluate(() => localStorage.getItem('clearing-web.lang')) === 'ja', '網址指定的語言不會蓋掉自己選的');
+await open('en/');
+ok(await page.$eval('html', (e) => e.lang) === 'en', '直接開 /en/ → 英文（就算上次選的是日文）');
+await open();
+ok(await page.evaluate(() => location.pathname) === '/ja/', '開根目錄 → 轉到上次選的 /ja/');
 
 await freshVisitor(['fr-FR', 'ja-JP', 'en']);
 await open();
@@ -200,6 +207,10 @@ ok(await page.$eval('html', (e) => e.lang) === 'ja', '瀏覽器是法文、第�
 await freshVisitor(['de-DE']);
 await open();
 ok(await page.$eval('html', (e) => e.lang) === 'en', '瀏覽器的語言都沒有 → 給英文');
+await freshVisitor(['en-US']);
+await open('ja/');
+ok(await page.$eval('html', (e) => e.lang) === 'ja' && await text('#btn-view') === '全景', '英文瀏覽器直接開 /ja/ → 日文（搜尋結果點進來看到的跟搜尋引擎看到的一樣）');
+ok(await page.evaluate(() => localStorage.getItem('clearing-web.lang')) === null, '只是開了 /ja/，不算自己選的');
 
 // 手機寬度：字比較長的語言也不能把畫面擠爆
 for (const lang of ['en', 'ja', 'zh-Hant']) {

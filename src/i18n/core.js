@@ -23,9 +23,9 @@ export function matchLocale(tag, available) {
   return available.find((a) => a.toLowerCase().split('-')[0] === lang) ?? null;
 }
 
-// 決定開場用哪個語言：網址指定 > 使用者上次選的 > 瀏覽器的語言順序 > 預設
-export function detectLocale({ query, stored, langs = [], available, fallback = 'en' }) {
-  for (const tag of [query, stored, ...langs]) {
+// 決定開場用哪個語言：網址的 ?lang= > 網址的路徑（/en/、/ja/…）> 使用者上次選的 > 瀏覽器的語言順序 > 預設
+export function detectLocale({ query, path, stored, langs = [], available, fallback = 'en' }) {
+  for (const tag of [query, path, stored, ...langs]) {
     const m = matchLocale(tag, available);
     if (m) return m;
   }

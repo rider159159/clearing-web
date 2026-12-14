@@ -1,17 +1,11 @@
 // 多語言接到網頁上的那一層：決定語言、記住選擇、把 HTML 裡標了 data-i18n 的地方換成對應的文字。
-// 加一個語言：在 locales/ 放一個檔（鍵照 zh-Hant.js），再到下面的 LOCALES 加一行。
+// 加一個語言：在 locales/ 放一個檔（鍵照 zh-Hant.js），到 meta.js 的 LOCALES 加一行、messages.js 的 MESSAGES 加進去，
+// 再到 index.html 最上面那段轉址的程式加一行。
 import { createI18n, detectLocale, SOURCE } from './core.js';
-import zhHant from './locales/zh-Hant.js';
-import en from './locales/en.js';
-import ja from './locales/ja.js';
+import { LOCALES, FALLBACK, localeById, localeFromPath } from './meta.js';
+import { MESSAGES } from './messages.js';
 
-// 選單上的順序；name 用那個語言自己的寫法，看不懂目前語言的人也認得出來
-export const LOCALES = [
-  { id: 'zh-Hant', name: '繁體中文' },
-  { id: 'en', name: 'English' },
-  { id: 'ja', name: '日本語' },
-];
-export const MESSAGES = { 'zh-Hant': zhHant, en, ja };
+export { LOCALES, MESSAGES };
 const STORE_KEY = 'clearing-web.lang';
 
 const warned = new Set();
@@ -47,12 +41,12 @@ export function applyDom(root = document) {
   }
 }
 
-// 開場：網址的 ?lang= > 上次選的 > 瀏覽器的語言 > 英文。touch 是觸控裝置（句子裡「點」「滾輪」要換講法）
+// 開場：網址的 ?lang= > 網址的路徑 > 上次選的 > 瀏覽器的語言 > 英文。touch 是觸控裝置（句子裡「點」「滾輪」要換講法）
 export function initI18n({ query = null, touch = false } = {}) {
   const loc = detectLocale({
-    query, stored: stored(),
+    query, path: localeFromPath(location.pathname), stored: stored(),
     langs: navigator.languages?.length ? navigator.languages : [navigator.language],
-    available: LOCALES.map((l) => l.id), fallback: 'en',
+    available: LOCALES.map((l) => l.id), fallback: FALLBACK,
   });
   i18n.setVariant(touch ? 'touch' : null);
   i18n.setLocale(loc);
@@ -62,10 +56,15 @@ export function initI18n({ query = null, touch = false } = {}) {
   return loc;
 }
 
-// 使用者自己選的語言才記下來；網址帶 ?lang= 只管這一次
+// 使用者自己選的語言才記下來；網址帶 ?lang= 只管這一次。
+// 選了之後網址也換成那個語言的（/ja/…），重新整理、把網址傳給別人，看到的都是同一個語言。
 export function setLocale(id) {
   if (!MESSAGES[id]) return;
   try { localStorage.setItem(STORE_KEY, id); } catch { /* 隱私模式存不了就算了 */ }
+  const q = new URLSearchParams(location.search);
+  q.delete('lang');
+  const search = q.toString();
+  try { history.replaceState(history.state, '', localeById(id).path + (search ? `?${search}` : '') + location.hash); } catch { /* 換不了網址也不影響畫面 */ }
   i18n.setLocale(id);
 }
 export { SOURCE };

@@ -53,7 +53,7 @@ test('每個語言：沒有空句子；.touch 的講法留空的名字跟原本�
 
 test('程式與網頁用到的鍵都在原文裡，原文裡也沒有沒人用的句子', () => {
   const root = path.resolve(import.meta.dirname, '..');
-  const files = [path.join(root, 'index.html')];
+  const files = [path.join(root, 'index.html'), path.join(root, 'tools', 'build-i18n.mjs')];      // 建置腳本會用到標題、描述、分享圖說明
   const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) { if (f.name !== 'locales') walk(p); } else if (f.name.endsWith('.js')) files.push(p); } };
   walk(path.join(root, 'src'));
   const used = new Set();
@@ -103,10 +103,12 @@ test('瀏覽器的語言對到我們有的語言', () => {
   assert.equal(matchLocale('zh-HK', av2), 'zh-Hant');
 });
 
-test('開場的語言：網址 > 上次選的 > 瀏覽器的順序 > 英文', () => {
+test('開場的語言：?lang= > 網址的路徑 > 上次選的 > 瀏覽器的順序 > 英文', () => {
   const available = ['zh-Hant', 'en', 'ja'];
   assert.equal(detectLocale({ query: 'ja', stored: 'en', langs: ['zh-TW'], available }), 'ja');
   assert.equal(detectLocale({ query: null, stored: 'en', langs: ['zh-TW'], available }), 'en');
+  assert.equal(detectLocale({ query: null, path: 'ja', stored: 'en', langs: ['zh-TW'], available }), 'ja', '網址的路徑（/ja/）比上次選的優先');
+  assert.equal(detectLocale({ query: 'en', path: 'ja', stored: null, langs: [], available }), 'en', '?lang= 又比路徑優先');
   assert.equal(detectLocale({ query: 'xx', stored: null, langs: ['fr-FR', 'zh-TW', 'en'], available }), 'zh-Hant', '網址給了沒有的語言就往下找');
   assert.equal(detectLocale({ langs: ['fr-FR', 'de'], available }), 'en', '都對不到給英文');
   assert.equal(detectLocale({ langs: [], available }), 'en');

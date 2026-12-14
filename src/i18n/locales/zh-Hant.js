@@ -6,6 +6,9 @@ export default {
   'brand.sub': '網頁試作',
   'stage.aria': '一片林間空地，中間是你種的樹',
   'fail.webgl': '這個瀏覽器開不了 WebGL2，畫面出不來。換用新版的 Chrome、Safari 或 Edge 試試。',
+  'noscript.js': '這個頁面要開啟 JavaScript 才能玩。',
+  // 分享卡片圖（public/og.jpg）的文字說明
+  'meta.ogAlt': '晨霧裡的林間空地，幾棵長大的樹站在草地上。',
 
   'speed.label': '時間',
   'speed.aria': '時間快轉',

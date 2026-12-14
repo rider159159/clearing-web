@@ -7,6 +7,8 @@ export default {
   'brand.sub': 'ウェブ試作',
   'stage.aria': '森の中の空き地。真ん中にあなたが植えた木があります',
   'fail.webgl': 'このブラウザでは WebGL2 が使えないため、画面を表示できません。新しい Chrome、Safari、Edge でお試しください。',
+  'noscript.js': 'このページで遊ぶには JavaScript を有効にしてください。',
+  'meta.ogAlt': '朝霧の中の森の空き地。育った木が何本か、草地に立っています。',
 
   'speed.label': '時間',
   'speed.aria': '時間を早める',

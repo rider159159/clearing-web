@@ -27,9 +27,10 @@ body.i18n-ready #ui { opacity: 1; }
 body.no-ui #ui { display: none; }
 
 .top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font-size: 19px; letter-spacing: 0.18em; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); white-space: nowrap; }
+.brand { margin: 0; font-size: 19px; font-weight: inherit; line-height: 1.2; letter-spacing: 0.18em; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); white-space: nowrap; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .brand b { font-weight: 600; }
-.brand span { margin-left: 10px; font-size: 11px; font-weight: 400; letter-spacing: 0.08em; color: var(--ink-dim); }
+.brand span { margin-left: 5px; font-size: 11px; font-weight: 400; letter-spacing: 0.08em; color: var(--ink-dim); }
 /* 「林隙」兩個字拉開好看，拉丁字母拉那麼開會散掉 */
 :root:not(:lang(zh)) .brand { letter-spacing: 0.04em; }
 :root:not(:lang(zh)) .brand span { letter-spacing: 0.02em; }
@@ -154,8 +155,10 @@ body.no-ui #ui { display: none; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 
-#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #0a120d; }
+#fail, .noscript { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; text-align: center; line-height: 1.7; color: var(--ink-dim); background: #0a120d; }
 #fail[hidden] { display: none; }
+#fail > div, .noscript { max-width: 460px; margin: auto; }
+.fail-lead { color: var(--ink); font-size: 17px; }
 
 @media (max-width: 640px) {
   .brand span, .seg-label { display: none; }

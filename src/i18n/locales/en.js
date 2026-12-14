@@ -7,6 +7,8 @@ export default {
   'brand.sub': 'web prototype',
   'stage.aria': 'A forest clearing with the trees you planted in the middle',
   'fail.webgl': 'This browser can’t start WebGL2, so nothing can be drawn. Try a recent Chrome, Safari or Edge.',
+  'noscript.js': 'This page needs JavaScript to play.',
+  'meta.ogAlt': 'A forest clearing in the morning mist, with a few grown trees standing in the grass.',
 
   'speed.label': 'Time',
   'speed.aria': 'Speed up time',
