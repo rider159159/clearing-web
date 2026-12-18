@@ -1,0 +1,14 @@
+{
+  // 正式站：Cloudflare Workers 的靜態資源，綁在自己的子網域上，開放搜尋引擎收錄。
+  // 部署：npm run build → npx -y wrangler@4 deploy（子網域的 DNS 與憑證由 Cloudflare 自動建）
+  "name": "clearing-web",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "clearing.rydercloud.cc", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist"
+  }
+}
