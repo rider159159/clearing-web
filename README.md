@@ -2,9 +2,11 @@
 
 在一片林間空地種下一顆種子，開著分頁，看它慢慢長成一棵大樹。
 
-**線上玩：<https://clearing.rydercloud.cc>**（繁體中文 `/zh-hant/`、English `/en/`、日本語 `/ja/`）
+### ▶ [線上玩：clearing.rydercloud.cc](https://clearing.rydercloud.cc/zh-hant/)
 
-![晨霧裡的林間空地，中間一棵大樹，左邊楓樹、右邊開花的櫻樹](public/og.jpg)
+[繁體中文](https://clearing.rydercloud.cc/zh-hant/) · [English](https://clearing.rydercloud.cc/en/) · [日本語](https://clearing.rydercloud.cc/ja/)
+
+[![晨霧裡的林間空地，中間一棵大樹，左邊楓樹、右邊開花的櫻樹（點圖直接開來玩）](public/og.jpg)](https://clearing.rydercloud.cc/zh-hant/)
 
 ## 這是什麼
 
